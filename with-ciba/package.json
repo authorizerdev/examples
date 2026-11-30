@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "api": "node payments-api.mjs",
-    "agent": "node agent.mjs"
+    "agent": "node agent.mjs",
+    "mcp-server": "node mcp-server.mjs",
+    "mcp-client": "node mcp-client.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "express": "^4.21.0",
-    "jose": "^5.9.0"
+    "jose": "^5.9.0",
+    "zod": "^3.25.0"
   }
 }
