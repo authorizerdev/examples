@@ -1,0 +1,14 @@
+{
+  "name": "with-ciba",
+  "version": "1.0.0",
+  "description": "Human approval for agent actions with Authorizer (OpenID CIBA, poll mode)",
+  "type": "module",
+  "scripts": {
+    "api": "node payments-api.mjs",
+    "agent": "node agent.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "jose": "^5.9.0"
+  }
+}

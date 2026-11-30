@@ -1,0 +1,33 @@
+# Authorizer with CIBA enabled, plus Mailpit to catch the approval emails.
+# Read them at http://localhost:8025. Run ./gen-keys.sh first: it writes .env
+# with the RS256 key pair the payments API verifies tokens against.
+services:
+  authorizer:
+    image: quay.io/authorizer/authorizer:2.5.0
+    ports:
+      - "8080:8080"
+    volumes:
+      - authorizer_data:/authorizer/data
+    command:
+      - --url=http://localhost:8080
+      - --database-type=sqlite
+      - --database-url=/authorizer/data/data.db
+      - --client-id=123456
+      - --client-secret=secret
+      - --admin-secret=admin
+      - --jwt-type=RS256
+      - --jwt-private-key=${JWT_PRIVATE_KEY:?run ./gen-keys.sh first}
+      - --jwt-public-key=${JWT_PUBLIC_KEY:?run ./gen-keys.sh first}
+      - --encryption-key=test-encryption-key
+      - --enable-ciba
+      - --ciba-authorization-details-types=payment_initiation
+      - --smtp-host=mailpit
+      - --smtp-port=1025
+      - --smtp-sender-email=auth@example.com
+      - --smtp-skip-tls-verification=true
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+volumes:
+  authorizer_data:
