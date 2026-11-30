@@ -59,6 +59,7 @@ AGENT_CLIENT_ID=<client_id> AGENT_CLIENT_SECRET=<client_secret> USER_ID=<user id
 [agent] approved; token valid for 300 seconds
 [agent] the approved payment: 200 {"status":"paid","amount":40,"currency":"USD","creditor":"Acme Corp"}
 [agent] a different payment with the same token: 403 {"error":"this payment was not approved"}
+[agent] the approved payment again: 409 {"error":"this approval was already used"}
 ```
 
 Try **Deny** instead: the agent gets `access_denied`. **Deny and block** also stops it asking again for 24 hours.
@@ -66,7 +67,7 @@ Try **Deny** instead: the agent gets `access_denied`. **Deny and block** also st
 ## What to notice
 
 - The agent never sees the user's password or session; only the user, signed in on Authorizer's page, can approve.
-- The token's `aud` is the payments API, its `act.sub` is the agent, and its `authorization_details` is exactly what the user saw. The API refuses any other payment with it.
+- The token's `aud` is the payments API, its `act.sub` is the agent, and its `authorization_details` is exactly what the user saw. The API refuses any other payment with it, and remembers `ciba.req` so the approval pays once (the token itself stays valid for 5 minutes).
 - No refresh token: one approval, one action.
 - In your own agent, `@authorizerdev/authorizer-js` 4.2+ (`requireApproval`, `checkApprovedAction`) and `authorizer-py` 0.5+ (`require_approval`, `check_approved_action`) wrap the request, polling and checks shown here with plain `fetch`.
 

@@ -27,7 +27,13 @@ async function post(path, form) {
     headers: { Authorization: basic, "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(form),
   });
-  return { status: res.status, body: await res.json() };
+  const text = await res.text();
+  try {
+    return { status: res.status, body: JSON.parse(text) };
+  } catch {
+    // e.g. a 404 when the server was started without --enable-ciba
+    return { status: res.status, body: { error: `HTTP ${res.status}`, detail: text.slice(0, 200) } };
+  }
 }
 
 // 1. Ask for approval of exactly this payment.
@@ -74,11 +80,12 @@ async function pay(body) {
     headers: { Authorization: `Bearer ${tokens.access_token}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  return `${res.status} ${JSON.stringify(await res.json())}`;
+  return `${res.status} ${await res.text()}`;
 }
 
 // 3. Make the approved payment.
 console.log("[agent] the approved payment:", await pay(payment));
 
-// 4. The same token cannot make a different payment.
+// 4. The same token cannot make a different payment, or the same one twice.
 console.log("[agent] a different payment with the same token:", await pay({ ...payment, amount: 4000 }));
+console.log("[agent] the approved payment again:", await pay(payment));
