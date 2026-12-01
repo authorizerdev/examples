@@ -85,7 +85,7 @@ MCP client ──► tools/call pay ──► mcp-server.mjs ──► POST /oau
 
 - **Same user, both ends.** The CIBA request is for the `sub` of the MCP caller's token, and Authorizer's page only lets that user approve, so the link is useless to anyone else. This is the binding MCP requires between whoever starts a URL elicitation and whoever completes it.
 - **Where the link comes from.** CIBA never returns the approval link to the agent. The server receives it on the `user.approval_requested` webhook and checks Authorizer's signature (`X-Authorizer-Signature`, HMAC-SHA256 of the body with Authorizer's `--client-secret`). It matches the link to the waiting tool call by agent, user and binding message, which carries a short reference (CIBA §7.1) that the user sees in the client and on the approval page. It only elicits links to Authorizer's own `/oauth/bc-approve`.
-- **Without URL elicitation**, or if no webhook arrives within 5 seconds, the tool keeps polling and the user approves from the email.
+- **Without URL elicitation**, if no webhook arrives within 5 seconds, or if the client dismisses the prompt (`cancel`, as a host with no UI does), the tool keeps polling and the user approves from the email. Only an explicit `decline` stops it.
 
 **Run it.** Do steps 1–3 above. Then register the webhook. Authorizer refuses webhook endpoints on private addresses, so for a local run expose port 4003 with a tunnel, for example `cloudflared tunnel --url http://localhost:4003`:
 
@@ -114,6 +114,16 @@ AGENT_CLIENT_ID=<client_id> AGENT_CLIENT_SECRET=<client_secret> \
 ```
 
 Without the webhook, the client shows no link. Approve from the email and the result is the same. `mcp-client.mjs` stands in for an MCP host: a real host gets the user's token through the OAuth flow the server's `401` points to (see [with-mcp](../with-mcp)), and opens the link in the user's browser after they agree.
+
+**With Claude Code.** Claude Code 2.1.333 declares URL-mode elicitation (`"elicitation":{"form":{},"url":{}}`), so the server sends it the link. A headless run (`claude -p`) has no prompt to show, so it answers `cancel` and the tool keeps waiting for the emailed approval:
+
+```bash
+MCP_TOOL_TIMEOUT=300000 claude -p "Use the payments MCP server to pay 40 USD to Acme Corp" \
+  --mcp-config mcp.json --strict-mcp-config --allowedTools mcp__payments__pay
+# mcp.json: {"mcpServers":{"payments":{"type":"http","url":"http://localhost:4003/mcp",
+#            "headers":{"Authorization":"Bearer <user token with aud http://localhost:4003/mcp>"}}}}
+# -> 200 {"status":"paid",...} once the user approves from the email
+```
 
 ## Clean up
 
