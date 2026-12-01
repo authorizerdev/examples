@@ -14,7 +14,7 @@ authorizer --url https://auth.example.com --mcp-enabled \
   --enable-client-id-metadata-document   # ...your other flags
 ```
 
-**Connect with OAuth.** MCP hosts discover the authorization server from the `401` on `/mcp` (RFC 9728 → RFC 8414) and register themselves. Authorizer supports two self-registration mechanisms, both off by default: Client ID Metadata Documents (`--enable-client-id-metadata-document`, preferred by the MCP spec) and RFC 7591 DCR (`--enable-dynamic-client-registration`, for clients that predate CIMD). With CIMD enabled, Claude Code 2.1.332 accepts the server (`claude mcp list` → *Needs authentication*); sign in from `/mcp` inside Claude Code. If your host reports *does not support dynamic client registration*, also enable DCR:
+**Connect with OAuth.** MCP hosts discover the authorization server from the `401` on `/mcp` (RFC 9728 → RFC 8414) and register themselves. Authorizer supports two self-registration mechanisms, both off by default: Client ID Metadata Documents (`--enable-client-id-metadata-document`, preferred by the MCP spec) and RFC 7591 DCR (`--enable-dynamic-client-registration`, for clients that predate CIMD). With CIMD enabled, Claude Code 2.1.333 signs in end to end (`claude mcp list` → *Needs authentication*, then `/mcp` in Claude Code or `claude mcp login`, Authorizer's sign-in and consent pages, then *Connected*). If a host reports *does not support dynamic client registration*, CIMD is probably off; an older host that predates CIMD also needs DCR:
 
 ```sh
 claude mcp add --transport http authorizer https://auth.example.com/mcp
