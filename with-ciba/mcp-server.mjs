@@ -161,9 +161,11 @@ function buildServer(claims) {
             },
             { signal: extra.signal }
           );
-          if (answer.action !== "accept") {
-            // The request stays open until it expires; the emailed link still works.
-            return text(`Not opened (${answer.action}). The approval link was also emailed to you.`);
+          // "decline" is the user refusing to open it: stop. "cancel" means the
+          // prompt was dismissed or could not be shown (a host with no UI, such
+          // as a headless run), so keep waiting: the emailed link still works.
+          if (answer.action === "decline") {
+            return text("You declined to open the approval page, so no payment was made.");
           }
         }
 
