@@ -35,8 +35,6 @@ claude mcp add --transport http authorizer https://auth.example.com/mcp \
 
 A static token identifies the **service account**, not a human, so `profile` returns nothing useful and permission checks resolve to `service_account:<client_id>`.
 
-> The older `authorizer mcp` stdio subcommand was **removed in 2.5.0**: it ran a second copy of the whole server and served exactly one user per process. Use `--mcp-enabled`.
-
 See the [MCP Server docs](https://docs.authorizer.dev/core/mcp) for the full reference.
 
 ## Part 2: Protect your own MCP server

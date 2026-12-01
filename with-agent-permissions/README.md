@@ -173,10 +173,9 @@ agent was never granted it, so the agent cannot — no matter how the question i
 phrased, because the decision is made server-side from the token, not from the
 conversation. Prompt injection has nothing to work with.
 
-> **This runs over the remote MCP transport** (`--mcp-enabled`, which
-> `run-server.sh` passes), not the deprecated `authorizer mcp` stdio
-> subcommand. The tools are served by the same process that minted the token,
-> and every request carries its own credential.
+> **This runs on Authorizer's MCP endpoint** (`--mcp-enabled`, which
+> `run-server.sh` passes). The tools are served by the same process that minted
+> the token, and every request carries its own credential.
 >
 > The delegated token names **`<url>/mcp`** as its RFC 8707 `resource`, not the
 > bare `<url>`. That is the part people get wrong: the audience decides which
