@@ -37,6 +37,7 @@ Example applications and integrations for [Authorizer](https://authorizer.dev) â
 | [with-python](./with-python) | Python backend integration with Authorizer |
 | [with-m2m-client-credentials](./with-m2m-client-credentials) | Machine-to-machine auth using the OAuth2 client credentials grant |
 | [with-token-exchange-delegation](./with-token-exchange-delegation) | RFC 8693 token exchange and delegation (`act` claim) |
+| [with-ciba](./with-ciba) | Human approval for agent actions (OpenID CIBA): an agent asks a user to approve one payment and gets a token bound to it (2.5.0+) |
 | [with-fga-permissions](./with-fga-permissions) | Fine-grained authorization (ReBAC) checks with the embedded OpenFGA engine |
 | [with-fga-advanced](./with-fga-advanced) | Advanced FGA modeling: hierarchies, role grants, and exclusions |
 | [with-microservices](./with-microservices) | Authorizer as the auth layer across multiple microservices |
