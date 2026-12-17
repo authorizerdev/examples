@@ -3,7 +3,7 @@
 # with the RS256 key pair the payments API verifies tokens against.
 services:
   authorizer:
-    image: quay.io/authorizer/authorizer:2.5.0
+    image: quay.io/authorizer/authorizer:2.5.3
     ports:
       - "8080:8080"
     volumes:
